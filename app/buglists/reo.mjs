@@ -4,6 +4,68 @@ import * as BugList from "buglist";
 
 export function init($container, ver) {
     BugList.append({
+        id: `reo-${ver.name}-new-urgent`,
+        $container: $container,
+        title: `${ver.nightly} (${ver.title}) New Urgent`,
+        description:
+            "Bugs with all of the following:\n" +
+            `- status-firefox${ver.nightly} set to affected\n` +
+            `- status-firefox${ver.beta} set to any of unaffected ? ---\n` +
+            "- any of:\n" +
+            "  - regression keyword and severity is --, S1, or S2\n" +
+            `  - tracking-firefox${ver.nightly} is + or blocking\n` +
+            "Bugs with any of the following are ignored:\n" +
+            "- stalled or intermittent-failure keywords\n" +
+            "- within the Testing product\n" +
+            "Bugs are order by creation date, oldest first.",
+        query: {
+            classification: [
+                "Client Software",
+                "Components",
+                "Developer Infrastructure",
+                "Other",
+                "Server Software",
+            ],
+            resolution: "---",
+            f1: `cf_status_firefox${ver.nightly}`,
+            o1: "equals",
+            v1: "affected",
+            f2: "OP",
+            j2: "OR",
+            f3: `cf_status_firefox${ver.beta}`,
+            o3: "equals",
+            v3: "unaffected",
+            f4: `cf_status_firefox${ver.beta}`,
+            o4: "equals",
+            v4: "?",
+            f5: `cf_status_firefox${ver.beta}`,
+            o5: "equals",
+            v5: "---",
+            f6: "CP",
+            f7: "product",
+            o7: "notequals",
+            v7: "Testing",
+            f8: "keywords",
+            o8: "nowordssubstr",
+            v8: "stalled,intermittent-failure",
+            f9: "OP",
+            j9: "OR",
+            f10: "OP",
+            f11: "keywords",
+            o11: "anywords",
+            v11: "regression",
+            f12: "bug_severity",
+            o12: "anyexact",
+            v12: "--,S1,S2",
+            f13: "CP",
+            f14: `cf_tracking_firefox${ver.nightly}`,
+            o14: "anywordssubstr",
+            v14: "+ blocking",
+            f15: "CP",
+        },
+    });
+
+    BugList.append({
         id: `reo-${ver.name}-new`,
         $container: $container,
         title: `${ver.nightly} (${ver.title}) New Bugs`,

@@ -1,0 +1,33 @@
+/* Regressions team filter — minimal functional styling only */
+
+#reo-teams {
+    margin-bottom: 1em;
+}
+
+#reo-teams-popover {
+    min-width: 16em;
+}
+
+#reo-teams-search {
+    box-sizing: border-box;
+    width: 100%;
+    margin-bottom: 0.5em;
+}
+
+#reo-teams-list {
+    max-height: 16em;
+    overflow-y: auto;
+}
+
+.reo-teams-row {
+    display: flex;
+    gap: 0.4em;
+    align-items: center;
+    white-space: nowrap;
+}
+
+#reo-teams-actions {
+    display: flex;
+    gap: 0.5em;
+    margin-top: 0.5em;
+}

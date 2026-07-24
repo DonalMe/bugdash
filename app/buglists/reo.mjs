@@ -1,11 +1,73 @@
 import * as BugList from "buglist";
+import * as Bugzilla from "bugzilla";
+import * as Global from "global";
 
 /* eslint-disable camelcase */
+
+const g = {
+    // master filters for the Regressions page. When any are active, bugs are
+    // kept if they match ANY of the active filters (OR). All false = no filter.
+    filters: {
+        missingSeverity: false,
+        unassigned: false,
+        severityHigh: false,
+    },
+};
+
+export function setFilters(next) {
+    Object.assign(g.filters, next);
+}
+
+// Append the active master filters to a buglist's query as a single top-level
+// AND clause containing an OR group. Field numbers start just past the base
+// query's highest f# so the group can never collide with it.
+function reoUrlsBuilder(buglist) {
+    const query = { ...buglist.query };
+
+    const clauses = [];
+    if (g.filters.missingSeverity) {
+        clauses.push(["bug_severity", "anyexact", "--"]);
+    }
+    if (g.filters.unassigned) {
+        clauses.push(["assigned_to", "equals", "nobody@mozilla.org"]);
+    }
+    if (g.filters.severityHigh) {
+        clauses.push(["bug_severity", "anyexact", "S1,S2"]);
+    }
+
+    if (clauses.length > 0) {
+        const maxField = Math.max(
+            0,
+            ...Object.keys(query)
+                .filter((k) => /^f\d+$/.test(k))
+                .map((k) => Number(k.slice(1))),
+        );
+        let n = maxField + 1;
+        query[`f${n}`] = "OP";
+        query[`j${n}`] = "OR";
+        n++;
+        for (const [field, op, value] of clauses) {
+            query[`f${n}`] = field;
+            query[`o${n}`] = op;
+            query[`v${n}`] = value;
+            n++;
+        }
+        query[`f${n}`] = "CP";
+    }
+
+    return [
+        Bugzilla.queryURL(
+            query,
+            buglist.usesComponents ? Global.selectedComponents() : undefined,
+        ),
+    ];
+}
 
 export function init($container, ver) {
     BugList.append({
         id: `reo-${ver.name}-new`,
         $container: $container,
+        urlsBuilder: reoUrlsBuilder,
         title: `${ver.nightly} (${ver.title}) New Bugs`,
         description:
             "Bugs with all of the following:\n" +
@@ -62,6 +124,7 @@ export function init($container, ver) {
     BugList.append({
         id: `reo-${ver.name}-new-ni`,
         $container: $container,
+        urlsBuilder: reoUrlsBuilder,
         template: "needinfo",
         title: `${ver.nightly} (${ver.title}) New Bugs With NEEDINFO`,
         description:
@@ -136,6 +199,7 @@ export function init($container, ver) {
     BugList.append({
         id: `reo-${ver.name}-carryover`,
         $container: $container,
+        urlsBuilder: reoUrlsBuilder,
         title: `${ver.nightly} (${ver.title}) Carry Over Bugs`,
         description:
             "Bugs with all of the following:\n" +
@@ -199,6 +263,7 @@ export function init($container, ver) {
     BugList.append({
         id: `reo-${ver.name}-carryover-ni`,
         $container: $container,
+        urlsBuilder: reoUrlsBuilder,
         template: "needinfo",
         title: `${ver.nightly} (${ver.title}) Carry Over Bugs With NEEDINFO`,
         description:
@@ -277,6 +342,7 @@ export function init($container, ver) {
     BugList.append({
         id: `reo-${ver.name}-burndown`,
         $container: $container,
+        urlsBuilder: reoUrlsBuilder,
         title: `${ver.nightly} (${ver.title}) Burndown List`,
         description:
             "Bugs with all of the following:\n" +

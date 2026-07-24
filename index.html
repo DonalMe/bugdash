@@ -54,7 +54,7 @@
         "buglists/recent-regressions": "./app/buglists/recent-regressions.mjs?cc6ff2953e2dbafabf00374136e09fc4",
         "buglists/recent-tasks": "./app/buglists/recent-tasks.mjs?e3a0aafb44daa5887a92b7dc01ce644e",
         "buglists/regressions": "./app/buglists/regressions.mjs?5bbbf6bfd80a2ee635a87f95f40e6bd9",
-        "buglists/reo": "./app/buglists/reo.mjs?cea7533c254b4f1758ee030c75b4beb8",
+        "buglists/reo": "./app/buglists/reo.mjs?8f42a80f9f2642ea98afee0bd25ea0fb",
         "buglists/security": "./app/buglists/security.mjs?58f16e488e6bc6293b9577078dd9deb4",
         "buglists/stalled": "./app/buglists/stalled.mjs?da2d4f814ac5b70c90a3ebb32f3b23e6",
         "buglists/topcrashers": "./app/buglists/topcrashers.mjs?b747f1889a13ac5127212473cf75fc78",
@@ -72,7 +72,7 @@
         "tabs/help": "./app/tabs/help.mjs?61201f8aedc7ee3a1827b596237a9466",
         "tabs/important": "./app/tabs/important.mjs?f824d7e360e756bb8de02c24c01831f9",
         "tabs/overview": "./app/tabs/overview.mjs?a3a226d77b36255540f08a03fbf8b0b9",
-        "tabs/reo": "./app/tabs/reo.mjs?7de1da35f46e4afe6de0d35488b3768f",
+        "tabs/reo": "./app/tabs/reo.mjs?71a711af3d505ffa121d9b20c2248189",
         "tabs/stalled": "./app/tabs/stalled.mjs?35ad2cb4ab092aef77c455daca511acb",
         "tabs/tracked": "./app/tabs/tracked.mjs?2c240c3e7d979a69693812392f2029d2",
         "tabs/triage": "./app/tabs/triage.mjs?deb37c0fc8702feee793c3d776fae4f2",
@@ -259,6 +259,26 @@
     <template id="tab-content-template">
       <div data-id-field="outer" class="content">
         <div data-id-field="inner"></div>
+      </div>
+    </template>
+
+    <!-- template: reo master filters -->
+    <template id="reo-filters-template">
+      <div id="reo-filters">
+        <span class="reo-filters-label">Show bugs in all lists matching any of:</span>
+        <input type="checkbox" id="reo-filter-missing-severity">
+        <label for="reo-filter-missing-severity">Missing severity</label>
+        <span class="reo-filters-or">or</span>
+        <input type="checkbox" id="reo-filter-unassigned">
+        <label for="reo-filter-unassigned">Unassigned</label>
+        <span class="reo-filters-or">or</span>
+        <input type="checkbox" id="reo-filter-severity-high">
+        <label for="reo-filter-severity-high">Severity S2 or higher</label>
+        <button id="reo-filter-apply" disabled>Apply</button>
+        <button id="reo-filter-clear" disabled>Clear</button>
+        <div id="reo-filters-active" class="hidden">
+          Filtering: <span id="reo-filters-active-summary"></span>
+        </div>
       </div>
     </template>
 
